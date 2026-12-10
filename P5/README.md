@@ -25,11 +25,11 @@ Origen: **npz cacheado**. Partición oficial respetada (train 28.709 · val 3.58
 | Sorpresa | 3171 | 415 | 416 | 11.0 |
 | Neutro | 4965 | 607 | 626 | 17.3 |
 
-![Figura 1 · Desbalanceo de FER2013.](figures/04_dataset_distribucion.png)
+![Figura 1 · Desbalanceo de FER2013.](results/figures/04_dataset_distribucion.png)
 
 *Figura 1 · Desbalanceo de FER2013.*
 
-![Figura 2 · Muestras por clase.](figures/05_dataset_muestras.png)
+![Figura 2 · Muestras por clase.](results/figures/05_dataset_muestras.png)
 
 *Figura 2 · Muestras por clase.*
 
@@ -42,11 +42,11 @@ Origen: **npz cacheado**. Partición oficial respetada (train 28.709 · val 3.58
 | MTCNN | 254.7 | 3.9 | 1.0 | 1.0 | 4 | 5 | 2 |
 | MediaPipe | 15.2 | 65.9 | 1.0 | 1.0 | 4 | 478 | 3 |
 
-![Figura 3 · Latencia y acierto de los cuatro detectores.](figures/01_benchmark_detectores.png)
+![Figura 3 · Latencia y acierto de los cuatro detectores.](results/figures/01_benchmark_detectores.png)
 
 *Figura 3 · Latencia y acierto de los cuatro detectores.*
 
-![Figura 4 · Mesh de 478 puntos y contornos.](figures/02_landmarks_478.png)
+![Figura 4 · Mesh de 478 puntos y contornos.](results/figures/02_landmarks_478.png)
 
 *Figura 4 · Mesh de 478 puntos y contornos.*
 
@@ -62,7 +62,7 @@ Origen: **npz cacheado**. Partición oficial respetada (train 28.709 · val 3.58
 
 *Comparación justa:* los clásicos se ajustan sobre **12.000** imágenes de train (subconjunto estratificado por coste en CPU) y la CNN sobre **28.709**; el test es idéntico (**3.589**). La comparación es conservadora con los clásicos.
 
-![Figura 5 · Comparativa de descriptores clásicos.](figures/07_baselines_clasicos.png)
+![Figura 5 · Comparativa de descriptores clásicos.](results/figures/07_baselines_clasicos.png)
 
 *Figura 5 · Comparativa de descriptores clásicos.*
 
@@ -76,21 +76,21 @@ Origen: **npz cacheado**. Partición oficial respetada (train 28.709 · val 3.58
 
 Entrenamiento: 18 épocas · 135 s/época · 40.5 min · 617.663 parámetros.
 
-![Figura 6 · Curvas de entrenamiento.](figures/08_cnn_curvas.png)
+![Figura 6 · Curvas de entrenamiento.](results/figures/08_cnn_curvas.png)
 
 *Figura 6 · Curvas de entrenamiento.*
 
-![Figura 7 · Matriz de confusión, F1 por clase y calibración.](figures/09_confusion_f1_calibracion.png)
+![Figura 7 · Matriz de confusión, F1 por clase y calibración.](results/figures/09_confusion_f1_calibracion.png)
 
 *Figura 7 · Matriz de confusión, F1 por clase y calibración.*
 
-![Figura 8 · Errores con mayor confianza.](figures/10_errores.png)
+![Figura 8 · Errores con mayor confianza.](results/figures/10_errores.png)
 
 *Figura 8 · Errores con mayor confianza.*
 
 DeepFace se evaluó sobre 300 imágenes: accuracy 0.587 (IC95 0.530–0.641), macro-F1 0.574, 21 ms/imagen. Nuestra CNN en las mismas imágenes: accuracy 0.637, macro-F1 0.572. Con n=300, un acierto son 0.3 puntos: tómese como indicativo.
 
-![Figura 9 · CNN propia frente a DeepFace.](figures/11b_deepface_comparativa.png)
+![Figura 9 · CNN propia frente a DeepFace.](results/figures/11b_deepface_comparativa.png)
 
 *Figura 9 · CNN propia frente a DeepFace.*
 
@@ -107,13 +107,13 @@ DeepFace se evaluó sobre 300 imágenes: accuracy 0.587 (IC95 0.530–0.641), ma
 
 Condición más dañina: **ruido** (accuracy 0.343, caída +0.273). Con n=3589 las diferencias pequeñas no son concluyentes.
 
-![Figura 10 · Degradaciones controladas.](figures/12_robustez.png)
+![Figura 10 · Degradaciones controladas.](results/figures/12_robustez.png)
 
 *Figura 10 · Degradaciones controladas.*
 
 RAVDESS (voz/teatro, alta resolución) → FER2013: accuracy **0.467** · macro-F1 **0.342** sobre 120 clips estratificados por emoción y actor. Línea base mayoritaria (neutral): **0.200** (ventaja +0.267). La comparación correcta es contra esa línea base; FER2013 y RAVDESS no comparten distribución ni taxonomía.
 
-![Figura 11 · Matriz de confusión cross-dataset.](figures/13_ravdess.png)
+![Figura 11 · Matriz de confusión cross-dataset.](results/figures/13_ravdess.png)
 
 *Figura 11 · Matriz de confusión cross-dataset.*
 
@@ -130,7 +130,7 @@ RAVDESS (voz/teatro, alta resolución) → FER2013: accuracy **0.467** · macro-
 
 Vídeo: `demos/01_moodmirror.mp4` · GIF: `demos/01_moodmirror.gif`.
 
-![Figura 12 · Evolución de la emoción estimada.](figures/16_moodmirror_timeline.png)
+![Figura 12 · Evolución de la emoción estimada.](results/figures/16_moodmirror_timeline.png)
 
 *Figura 12 · Evolución de la emoción estimada.*
 
@@ -144,11 +144,11 @@ Vídeo: `demos/01_moodmirror.mp4` · GIF: `demos/01_moodmirror.gif`.
 
 Vídeo: `demos/02_caretovivo.mp4` · GIF: `demos/02_caretovivo.gif`.
 
-![Figura 13 · Galería de estados del avatar.](figures/17_careto_estados.png)
+![Figura 13 · Galería de estados del avatar.](results/figures/17_careto_estados.png)
 
 *Figura 13 · Galería de estados del avatar.*
 
-![Figura 14 · Señales que mueven el avatar.](figures/18_careto_senales.png)
+![Figura 14 · Señales que mueven el avatar.](results/figures/18_careto_senales.png)
 
 *Figura 14 · Señales que mueven el avatar.*
 
@@ -163,7 +163,7 @@ Vídeo: `demos/02_caretovivo.mp4` · GIF: `demos/02_caretovivo.gif`.
 | MoodMirror extremo a extremo | 127.2 | 7.9 |
 | Careto Vivo extremo a extremo | 41.3 | 24.2 |
 
-![Figura 15 · Presupuesto de tiempo por fotograma.](figures/19_latencia.png)
+![Figura 15 · Presupuesto de tiempo por fotograma.](results/figures/19_latencia.png)
 
 *Figura 15 · Presupuesto de tiempo por fotograma.*
 
