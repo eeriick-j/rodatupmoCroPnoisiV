@@ -142,7 +142,9 @@ Vídeo: `demos/01_moodmirror.mp4` · GIF: `demos/01_moodmirror.gif`.
 | 01-01-08-01-01-01-01 | sorpresa | ENFADO | 34 |
 | 01-01-05-01-01-01-01 | enfado | ENFADO | 39 |
 
-Vídeo: `demos/02_caretovivo.mp4` · GIF: `demos/02_caretovivo.gif`.
+![Demo Careto Vivo](results/demos/02_caretovivo.gif)
+
+[Ver vídeo MP4 (02_caretovivo.mp4)](results/demos/02_caretovivo.mp4)
 
 ![Figura 13 · Galería de estados del avatar.](results/figures/17_careto_estados.png)
 
