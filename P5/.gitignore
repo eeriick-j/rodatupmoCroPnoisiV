@@ -1,0 +1,18 @@
+# Entorno y datos pesados: no van al repositorio ni al ZIP de entrega
+.venv/
+data/raw/
+tmp_frames/
+_smoke_exec.ipynb
+
+# Datos procesados y pesos: se regeneran con prepare_data.py o al entrenar.
+# (El ZIP de entrega sí los incluye; esto solo afecta a Git.)
+data/processed/
+models/emotion_cnn.keras
+models/dnn/
+models/mediapipe/
+models/haarcascades/
+
+# Artefactos de Python
+__pycache__/
+*.pyc
+.ipynb_checkpoints/

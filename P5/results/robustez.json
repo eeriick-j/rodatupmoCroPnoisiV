@@ -1,0 +1,44 @@
+[
+  {
+    "Condición": "clean",
+    "Accuracy": 0.6163276678740597,
+    "macro-F1": 0.5455268512945931,
+    "clases pred.": 7,
+    "caída acc.": 0.0
+  },
+  {
+    "Condición": "blur",
+    "Accuracy": 0.5608804680969629,
+    "macro-F1": 0.46998535429357424,
+    "clases pred.": 7,
+    "caída acc.": 0.05544719977709678
+  },
+  {
+    "Condición": "oscura",
+    "Accuracy": 0.5971022568960713,
+    "macro-F1": 0.5150355376946102,
+    "clases pred.": 7,
+    "caída acc.": 0.019225410977988355
+  },
+  {
+    "Condición": "ruido",
+    "Accuracy": 0.34299247701309554,
+    "macro-F1": 0.2722713739610805,
+    "clases pred.": 6,
+    "caída acc.": 0.27333519086096414
+  },
+  {
+    "Condición": "baja resolución",
+    "Accuracy": 0.49707439398161046,
+    "macro-F1": 0.396020341099756,
+    "clases pred.": 7,
+    "caída acc.": 0.11925327389244922
+  },
+  {
+    "Condición": "mascarilla",
+    "Accuracy": 0.3725271663415993,
+    "macro-F1": 0.30981196708929787,
+    "clases pred.": 6,
+    "caída acc.": 0.24380050153246036
+  }
+]

@@ -1,0 +1,5 @@
+Clip,Real,Predicción dominante,Confianza media,Frames
+01-01-03-01-01-01-01,alegría,Alegría,0.8663162384714399,35
+01-01-05-01-01-01-01,enfado,Neutro,0.46901317895987094,39
+01-01-04-01-01-01-01,tristeza,Neutro,0.4577430353352898,38
+01-01-08-01-01-01-01,sorpresa,Neutro,0.4442278804147945,34

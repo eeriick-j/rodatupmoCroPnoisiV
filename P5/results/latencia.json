@@ -1,0 +1,38 @@
+[
+  {
+    "Componente": "CNN emociones · 1 imagen",
+    "ms": 39.51794999998128,
+    "nota": "llamada directa al modelo",
+    "FPS equivalente": 25.30495635528851
+  },
+  {
+    "Componente": "CNN emociones · por imagen en lote 64",
+    "ms": 1.8081817708311594,
+    "nota": "mejor uso de CPU",
+    "FPS equivalente": 553.0417439947612
+  },
+  {
+    "Componente": "MediaPipe · 478 landmarks + 52 blendshapes",
+    "ms": 13.78751000011107,
+    "nota": "640×360",
+    "FPS equivalente": 72.52941248941572
+  },
+  {
+    "Componente": "Render de un prototipo",
+    "ms": 29.681410000011965,
+    "nota": "dibujo vectorial",
+    "FPS equivalente": 33.69112181663866
+  },
+  {
+    "Componente": "MoodMirror extremo a extremo",
+    "ms": 127.15865999998641,
+    "nota": "detección + CNN + render",
+    "FPS equivalente": 7.86419108222835
+  },
+  {
+    "Componente": "Careto Vivo extremo a extremo",
+    "ms": 41.286720000061905,
+    "nota": "detección + avatar",
+    "FPS equivalente": 24.22086327028402
+  }
+]

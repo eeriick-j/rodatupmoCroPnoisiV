@@ -1,0 +1,7 @@
+Componente,ms,nota,FPS equivalente
+CNN emociones · 1 imagen,39.51794999998128,llamada directa al modelo,25.30495635528851
+CNN emociones · por imagen en lote 64,1.8081817708311594,mejor uso de CPU,553.0417439947612
+MediaPipe · 478 landmarks + 52 blendshapes,13.78751000011107,640×360,72.52941248941572
+Render de un prototipo,29.681410000011965,dibujo vectorial,33.69112181663866
+MoodMirror extremo a extremo,127.15865999998641,detección + CNN + render,7.86419108222835
+Careto Vivo extremo a extremo,41.286720000061905,detección + avatar,24.22086327028402

@@ -1,0 +1,46 @@
+# P5 · Biometría facial — entorno de ejecución (CPU)
+# Probado en Windows 11 con Python 3.11.9 y 4 núcleos físicos.
+# Instalación:  python -m venv .venv && .venv\Scripts\activate && pip install -r requirements.txt
+
+# --- aprendizaje profundo
+tensorflow-cpu==2.18.1
+tensorflow==2.18.1      # tf-keras declara esta dependencia; misma version que la variante CPU
+keras==3.15.1
+tf-keras==2.18.0        # compatibilidad que necesita DeepFace con Keras 3
+
+# --- visión y biometría facial
+mediapipe==1.2.3
+opencv-python==4.12.0.88
+# OpenCV 5 elimina cv2.dnn.readNetFromCaffe (lo usa el detector SSD). Fijamos
+# tambien las variantes que arrastran DeepFace/MediaPipe a la misma version 4.x.
+opencv-contrib-python==4.12.0.88
+opencv-contrib-python-headless==4.12.0.88
+mtcnn==1.0.0
+retina-face==0.0.19
+deepface==0.0.105
+
+# --- datos y métricas
+numpy==2.0.2
+pandas==3.1.1
+scipy==1.17.1
+scikit-learn==1.9.1
+scikit-image==0.26.0
+pyarrow==26.0.1
+
+# --- visualización y medios
+matplotlib==3.11.2
+seaborn==0.13.2
+pillow==13.0.0
+imageio==2.38.2
+imageio-ffmpeg==0.8.2
+sounddevice==0.5.6
+
+# --- cuaderno
+jupyterlab==4.6.6
+ipykernel==7.4.0
+nbformat==5.11.1
+
+# --- utilidades
+tqdm==4.70.1
+requests==2.34.2
+kagglehub>=0.3          # solo se usa si falta FER2013 y hay internet

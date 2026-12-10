@@ -1,0 +1,11 @@
+{
+  "n_clips": 120,
+  "accuracy": 0.4666666666666667,
+  "macro_f1": 0.3416210386593662,
+  "majority_baseline": 0.2,
+  "majority_label": "neutral",
+  "mean_confidence": 0.5035307732721169,
+  "actors": [
+    1
+  ]
+}
