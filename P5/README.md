@@ -1,262 +1,193 @@
-# P5 · Biometría facial — *MoodMirror* y *Careto Vivo*
+# Informe automático · P5 · Biometría facial
 
-Práctica 5 de Visión por Computador (ULPGC). Un único cuaderno que cubre el enunciado
-completo: dos prototipos que reaccionan a información facial —uno con un **modelo
-biométrico entrenado desde cero**— y todo el trabajo experimental que permite defender
-las decisiones con números.
+## 1 · Resumen
 
-| | |
-|:--|:--|
-| **Cuaderno** | [`P5_biometria_facial.ipynb`](P5_biometria_facial.ipynb) |
-| **Versión autónoma** | [`P5_compartir.ipynb`](P5_compartir.ipynb): un solo archivo, sin la carpeta del proyecto |
-| **Modelo propio** | CNN residual compacta (~0,13 M parámetros) sobre FER2013 |
-| **Prototipo 1** | *MoodMirror*: emoción → escena reactiva con aura, partículas y accesorios |
-| **Prototipo 2** | *Careto Vivo*: avatar espejo guiado por 478 landmarks y 52 blendshapes |
-| **Vídeos** | `results/demos/01_moodmirror.gif/.mp4` y `02_caretovivo.gif/.mp4` (≤ 30 s) |
-| **Informe** | `results/INFORME.md`, autogenerado con las cifras de cada ejecución |
+- **Modelo propio:** CNN residual de 617663 parámetros (7.58 MB) entrenada desde cero.
+- **Test oficial (PrivateTest, n=3589):** accuracy **61.6%**, balanced accuracy **54.4%**, macro-F1 **0.546**, top-2 **80.6%**.
 
----
+- **Mejor clásico:** HOG + SVM con macro-F1 0.499 (sobre 12000 imágenes de train).
 
-## 1 · Qué contiene
+- **DeepFace (preentrenado) en el mismo subconjunto:** accuracy 58.7%, macro-F1 0.574.
+
+- **Dos prototipos:** *MoodMirror* (CNN → escena reactiva) y *Careto Vivo* (avatar guiado por 478 landmarks + 52 blendshapes). Ambos generan MP4 y GIF sin necesidad de cámara.
+
+## 2 · Conjunto de datos
+
+Origen: **npz cacheado**. Partición oficial respetada (train 28.709 · val 3.589 · test 3.589). Media de píxeles 0.508. desviación 0.255.
+
+| Emoción | Train | Val | Test | % train |
+|:--|--:|--:|--:|--:|
+| Enfado | 3995 | 467 | 491 | 13.9 |
+| Asco | 436 | 56 | 55 | 1.5 |
+| Miedo | 4097 | 496 | 528 | 14.3 |
+| Alegría | 7215 | 895 | 879 | 25.1 |
+| Tristeza | 4830 | 653 | 594 | 16.8 |
+| Sorpresa | 3171 | 415 | 416 | 11.0 |
+| Neutro | 4965 | 607 | 626 | 17.3 |
+
+![Figura 1 · Desbalanceo de FER2013.](figures/04_dataset_distribucion.png)
+
+*Figura 1 · Desbalanceo de FER2013.*
+
+![Figura 2 · Muestras por clase.](figures/05_dataset_muestras.png)
+
+*Figura 2 · Muestras por clase.*
+
+## 3 · Detectores y landmarks
+
+| Detector | ms/imagen | FPS teórico | caras/imagen | acierto 1 cara | imágenes | landmarks | reps |
+|:--|--:|--:|--:|--:|--:|--:|--:|
+| Viola–Jones | 59.3 | 16.9 | 1.0 | 1.0 | 4 | 0 | 8 |
+| SSD-ResNet10 | 36.0 | 27.8 | 1.8 | 0.5 | 4 | 0 | 8 |
+| MTCNN | 254.7 | 3.9 | 1.0 | 1.0 | 4 | 5 | 2 |
+| MediaPipe | 15.2 | 65.9 | 1.0 | 1.0 | 4 | 478 | 3 |
+
+![Figura 3 · Latencia y acierto de los cuatro detectores.](figures/01_benchmark_detectores.png)
+
+*Figura 3 · Latencia y acierto de los cuatro detectores.*
+
+![Figura 4 · Mesh de 478 puntos y contornos.](figures/02_landmarks_478.png)
+
+*Figura 4 · Mesh de 478 puntos y contornos.*
+
+## 4 · Clásicos, CNN propia y DeepFace
+
+| Modelo | Accuracy | Balanced acc. | macro-F1 | weighted-F1 | entreno (s) | predicción (ms/img) | dims |
+|:--|--:|--:|--:|--:|--:|--:|--:|
+| HOG + SVM | 0.519 | 0.476 | 0.499 | 0.515 | 103.109 | 6.119 | 900 |
+| PCA + SVM | 0.449 | 0.411 | 0.431 | 0.446 | 33.856 | 1.893 | 150 |
+| PCA + KNN | 0.339 | 0.332 | 0.339 | 0.336 | 0.004 | 0.066 | 150 |
+| LBP + SVM | 0.344 | 0.317 | 0.334 | 0.345 | 24.010 | 1.539 | 90 |
+| Píxeles + KNN | 0.326 | 0.315 | 0.324 | 0.324 | 0.015 | 0.645 | 2304 |
+
+*Comparación justa:* los clásicos se ajustan sobre **12.000** imágenes de train (subconjunto estratificado por coste en CPU) y la CNN sobre **28.709**; el test es idéntico (**3.589**). La comparación es conservadora con los clásicos.
+
+![Figura 5 · Comparativa de descriptores clásicos.](figures/07_baselines_clasicos.png)
+
+*Figura 5 · Comparativa de descriptores clásicos.*
+
+| Métrica | Valor |
+|:--|--:|
+| Accuracy | 0.6163 |
+| Balanced accuracy | 0.5435 |
+| macro-F1 | 0.5455 |
+| weighted-F1 | 0.6042 |
+| Top-2 | 0.8064 |
+
+Entrenamiento: 18 épocas · 135 s/época · 40.5 min · 617.663 parámetros.
+
+![Figura 6 · Curvas de entrenamiento.](figures/08_cnn_curvas.png)
+
+*Figura 6 · Curvas de entrenamiento.*
+
+![Figura 7 · Matriz de confusión, F1 por clase y calibración.](figures/09_confusion_f1_calibracion.png)
+
+*Figura 7 · Matriz de confusión, F1 por clase y calibración.*
+
+![Figura 8 · Errores con mayor confianza.](figures/10_errores.png)
+
+*Figura 8 · Errores con mayor confianza.*
+
+DeepFace se evaluó sobre 300 imágenes: accuracy 0.587 (IC95 0.530–0.641), macro-F1 0.574, 21 ms/imagen. Nuestra CNN en las mismas imágenes: accuracy 0.637, macro-F1 0.572. Con n=300, un acierto son 0.3 puntos: tómese como indicativo.
+
+![Figura 9 · CNN propia frente a DeepFace.](figures/11b_deepface_comparativa.png)
+
+*Figura 9 · CNN propia frente a DeepFace.*
+
+## 5 · Robustez y cambio de dominio
+
+| Condición | Accuracy | macro-F1 | clases pred. | caída acc. |
+|:--|--:|--:|--:|--:|
+| clean | 0.616 | 0.546 | 7 | 0.000 |
+| blur | 0.561 | 0.470 | 7 | 0.055 |
+| oscura | 0.597 | 0.515 | 7 | 0.019 |
+| ruido | 0.343 | 0.272 | 6 | 0.273 |
+| baja resolución | 0.497 | 0.396 | 7 | 0.119 |
+| mascarilla | 0.373 | 0.310 | 6 | 0.244 |
+
+Condición más dañina: **ruido** (accuracy 0.343, caída +0.273). Con n=3589 las diferencias pequeñas no son concluyentes.
+
+![Figura 10 · Degradaciones controladas.](figures/12_robustez.png)
+
+*Figura 10 · Degradaciones controladas.*
+
+RAVDESS (voz/teatro, alta resolución) → FER2013: accuracy **0.467** · macro-F1 **0.342** sobre 120 clips estratificados por emoción y actor. Línea base mayoritaria (neutral): **0.200** (ventaja +0.267). La comparación correcta es contra esa línea base; FER2013 y RAVDESS no comparten distribución ni taxonomía.
+
+![Figura 11 · Matriz de confusión cross-dataset.](figures/13_ravdess.png)
+
+*Figura 11 · Matriz de confusión cross-dataset.*
+
+## 6 · Prototipos
+
+### 6.1 · MoodMirror
+
+| Clip | Real | Predicción dominante | Confianza media | Frames |
+|:--|--:|--:|--:|--:|
+| 01-01-03-01-01-01-01 | alegría | Alegría | 0.866 | 35 |
+| 01-01-05-01-01-01-01 | enfado | Neutro | 0.469 | 39 |
+| 01-01-04-01-01-01-01 | tristeza | Neutro | 0.458 | 38 |
+| 01-01-08-01-01-01-01 | sorpresa | Neutro | 0.444 | 34 |
+
+Vídeo: `demos/01_moodmirror.mp4` · GIF: `demos/01_moodmirror.gif`.
+
+![Figura 12 · Evolución de la emoción estimada.](figures/16_moodmirror_timeline.png)
+
+*Figura 12 · Evolución de la emoción estimada.*
+
+### 6.2 · Careto Vivo
+
+| Clip | Real en RAVDESS | Estado dominante | Frames |
+|:--|--:|--:|--:|
+| 01-01-03-01-01-01-01 | alegría | SONRISA | 35 |
+| 01-01-08-01-01-01-01 | sorpresa | ENFADO | 34 |
+| 01-01-05-01-01-01-01 | enfado | ENFADO | 39 |
+
+Vídeo: `demos/02_caretovivo.mp4` · GIF: `demos/02_caretovivo.gif`.
+
+![Figura 13 · Galería de estados del avatar.](figures/17_careto_estados.png)
+
+*Figura 13 · Galería de estados del avatar.*
+
+![Figura 14 · Señales que mueven el avatar.](figures/18_careto_senales.png)
+
+*Figura 14 · Señales que mueven el avatar.*
+
+## 7 · Coste computacional
+
+| Componente | ms | FPS equivalente |
+|:--|--:|--:|
+| CNN emociones · 1 imagen | 39.5 | 25.3 |
+| CNN emociones · por imagen en lote 64 | 1.8 | 553.0 |
+| MediaPipe · 478 landmarks + 52 blendshapes | 13.8 | 72.5 |
+| Render de un prototipo | 29.7 | 33.7 |
+| MoodMirror extremo a extremo | 127.2 | 7.9 |
+| Careto Vivo extremo a extremo | 41.3 | 24.2 |
+
+![Figura 15 · Presupuesto de tiempo por fotograma.](figures/19_latencia.png)
+
+*Figura 15 · Presupuesto de tiempo por fotograma.*
+
+## 8 · Conclusiones
+
+1. **La CNN supera a los clásicos.** Macro-F1 0.546 frente a 0.499 del mejor clásico (HOG + SVM). El aumento de datos y la representación espacial aprendida marcan la diferencia.
+
+2. **CNN propia y DeepFace quedan en un rango similar** (macro-F1 0.572 frente a 0.574 con n=300); la muestra no permite declarar un ganador.
+
+3. **La condición más dañina es «ruido»** (caída +0.273); el resto de degradaciones se mantiene dentro de un margen similar.
+
+4. **En RAVDESS el modelo supera la línea base mayoritaria** (0.467 frente a 0.200, 120 clips), aunque el cambio de dominio sigue siendo severo y la muestra es pequeña.
+
+5. **Los landmarks son un fin en sí mismos.** Careto Vivo demuestra que 478 puntos y 52 blendshapes bastan para una interacción expresiva sin entrenar ningún modelo.
+
+6. **Un clasificador de emociones no lee la mente.** Estima una expresión aparente y depende de la cultura, la pose y la iluminación. Los prototipos lo presentan como espejo lúdico, muestran su confianza y evitan cualquier uso diagnóstico.
+
+
+## Anexo · Inventario de resultados
 
 ```text
-P5/
-├── P5_biometria_facial.ipynb   cuaderno único de entrega
-├── P5_compartir.ipynb          versión autónoma (dependencias + faces/ + descargas)
-├── README.md                   este documento
-├── prepare_data.py             datos + modelos auxiliares (no entrena)
-├── requirements.txt            entorno reproducible (CPU)
-├── environment.yml             alternativa con conda
-├── nb_src/                     celdas fuente del cuaderno (markdown + python)
-├── scripts/
-│   ├── _build_notebook.py      ensambla nb_src/ → cuaderno
-│   ├── hacer_notebook_compartir.py  genera P5_compartir.ipynb
-│   ├── _smoke_test.py          ejecuta el cuaderno en FAST_DEV para cazar errores
-│   └── empaquetar_entrega.py   genera ../P5_entrega.zip
-├── data/
-│   ├── raw/fer2013/            corpus original (parquet o csv)
-│   ├── raw/ravdess/            vídeos para las demos
-│   └── processed/fer2013_oficial.npz
-├── models/
-│   ├── emotion_cnn.keras       se crea al entrenar (no versionado)
-│   ├── mediapipe/              face_landmarker.task
-│   ├── haarcascades/           cascadas de OpenCV
-│   └── dnn/                    SSD-ResNet10 (detector de respaldo)
-├── faces/                      tres fotos de prueba
-├── material_original/          material de la asignatura
-└── results/
-    ├── INFORME.md              informe automático
-    ├── figures/                ~20 figuras
-    ├── demos/                  MP4 + GIF de los dos prototipos
-    └── *.csv · *.json          métricas crudas
+results/
+├── INFORME.md
+├── figures/   (20 figuras)
+├── demos/     (4 archivos de vídeo/GIF)
+└── *.csv · *.json
 ```
-
-El cuaderno se genera desde `nb_src/` para poder mantenerlo como código:
-
-```bash
-python scripts/_build_notebook.py     # nb_src/*.md + *.py → P5_biometria_facial.ipynb
-```
-
-No es necesario para ejecutarlo: el `.ipynb` ya está construido en la raíz.
-
-### Versión de un solo archivo
-
-`P5_compartir.ipynb` es el mismo cuaderno con cuatro celdas de arranque delante:
-comprobación de dependencias, creación de `faces/` (las tres fotos van embebidas) y
-detección de la carpeta de trabajo. Sirve para ejecutarlo en una máquina limpia sin
-copiar `P5/`: descarga lo que falte (MediaPipe/SSD/Haar, FER2013 y, si se activa,
-RAVDESS). Se regenera con:
-
-```bash
-python scripts/hacer_notebook_compartir.py
-```
-
----
-
-## 2 · Instalación
-
-Probado con **Python 3.11.9 en Windows 11**, CPU de 4 núcleos físicos, sin GPU.
-
-```powershell
-cd P5
-python -m venv .venv
-.venv\Scripts\activate
-python -m pip install --upgrade pip
-pip install -r requirements.txt
-python -m ipykernel install --user --name p5 --display-name "Python (P5)"
-```
-
-En Linux/macOS:
-
-```bash
-cd P5
-python3.11 -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
-python -m ipykernel install --user --name p5 --display-name "Python (P5)"
-```
-
-> **ffmpeg** no hace falta instalarlo: `imageio-ffmpeg` trae un binario. Si tu sistema ya
-> lo tiene, se usa ese.
->
-> `deepface` y `mtcnn` descargan pesos la primera vez (~40 MB). Sin internet, el cuaderno
-> **no falla**: la sección de DeepFace se omite y el resto continúa.
-
----
-
-## 3 · Datos y modelos
-
-```bash
-python prepare_data.py          # idempotente: verifica y completa lo que falte
-```
-
-El script:
-
-1. Reconstruye la **partición oficial** de FER2013 desde la columna `Usage`
-   (`Training` 28 709 · `PublicTest` 3 589 · `PrivateTest` 3 589) y guarda
-   `data/processed/fer2013_oficial.npz`. No mezcla identidades entre train y test.
-2. Extrae RAVDESS si solo hay el `.zip`.
-3. Copia las cascadas Haar de OpenCV, el detector SSD-ResNet10 del material y descarga
-   el modelo de MediaPipe si falta.
-4. Comprueba el estado y avisa de lo que falte.
-
-**Si partes de cero**, coloca en `data/raw/`:
-
-| Corpus | Qué descargar | Dónde dejarlo |
-|:--|:--|:--|
-| FER2013 | [FER-2013 en Kaggle](https://www.kaggle.com/datasets/msambare/fer2013) (`fer2013.csv`) o los tres `.parquet` | `data/raw/fer2013/` |
-| RAVDESS | [RAVDESS en Zenodo](https://zenodo.org/record/1188976) (vídeos, ~1 GB) | `data/raw/ravdess/*.zip` |
-
-Sin RAVDESS el cuaderno sigue funcionando: las demos de vídeo se omiten con un aviso y
-los prototipos pueden probarse con las fotos de `faces/` o con webcam.
-
----
-
-## 4 · Ejecución
-
-```bash
-jupyter lab P5_biometria_facial.ipynb
-```
-
-Ejecuta las celdas en orden (`Run All`). La primera vez entrena la CNN; después carga
-`models/emotion_cnn.keras` en unos segundos. El caché guarda metadatos (`fast_dev`,
-`epochs_run`, `train_limit`): si el `.keras` viene de un smoke test con `FAST_DEV`, se
-rechaza y se reentrena automáticamente.
-
-| Bloque | Primera vez | Con caché |
-|:--|--:|--:|
-| Detección, EDA y baselines clásicos | 3–5 min | 3–5 min |
-| Entrenamiento CNN (18 épocas máx.) | 60–75 min | 5 s |
-| Evaluación, robustez y RAVDESS | 3–6 min | 3–6 min |
-| Demos (MP4 + GIF + figuras) | 2–3 min | 2–3 min |
-| **Total** | **≈ 70–90 min** | **≈ 10 min** |
-
-### Interruptores
-
-En la celda `0 · Configuración global`:
-
-| Variable | Efecto |
-|:--|:--|
-| `FAST_DEV = True` | 2 épocas / 2 000 imágenes / demos cortas. Todo el flujo en ~5 min (métricas malas). |
-| `CFG["force_train"] = True` | Reentrena aunque exista el `.keras`. |
-| `CFG["epochs"]` | Presupuesto máximo; *early stopping* decide. |
-| `CFG["demo_fps"]` | Fotogramas por segundo de los GIF/MP4. |
-| `CFG["deepface_samples"]` | Imágenes para la comparación con DeepFace (300 por defecto; se reporta IC95). |
-
-### Empaquetado de entrega
-
-```bash
-python scripts/empaquetar_entrega.py   # → ../P5_entrega.zip
-```
-
-El ZIP excluye `.venv/`, `data/raw/`, `tmp_frames/`, `_smoke_exec.ipynb` y los artefactos
-de Python. `P5/.gitignore` aplica las mismas exclusiones si se entrega por repositorio.
-
-### Modo cámara (opcional)
-
-Al final de cada prototipo hay una función que **no se ejecuta sola**:
-
-```python
-run_moodmirror_live()     # teclas: L landmarks · S captura · ESC salir
-run_caretovivo_live()
-```
-
-La entrega no depende de ella: los vídeos se generan desde RAVDESS.
-
----
-
-## 5 · Recorrido del cuaderno
-
-| § | Contenido | Idea clave |
-|:--|:--|:--|
-| 0 | Configuración, rutas, estilo y auditoría del entorno | Todo lo ajustable está en un sitio |
-| 1 | Cuatro detectores + 478 landmarks + alineación por ojos | Se elige MediaPipe con datos: latencia, acierto y utilidad |
-| 2 | FER2013: partición oficial, desbalanceo, EDA | Sin fuga de identidad; `disgust` es 16,5× minoritaria |
-| 3 | Clásicos (píxeles/PCA/HOG/LBP) vs CNN vs DeepFace | La comparación es el argumento, no la opinión |
-| 3.5 | Robustez, cambio de dominio (RAVDESS) y latencia | Qué pasa cuando el mundo no es el dataset |
-| 4 | **MoodMirror** | Emoción → color, partículas, accesorios anclados y frase |
-| 5 | **Careto Vivo** | 52 blendshapes → avatar vectorial que copia tus gestos |
-| 6 | Coste por fotograma y presupuesto | ¿Cabe en tiempo real? |
-| 7 | Informe automático | `results/INFORME.md` con las cifras reales |
-| 8 | Entrega, criterios y limitaciones | Mapa de la rúbrica y trabajo futuro |
-
----
-
-## 6 · Decisiones de diseño (resumen)
-
-- **Dataset: FER2013.** 48×48 encaja con el recorte de un rostro en tiempo real, cabe en
-  CPU y tiene un techo humano conocido (65–70 %), lo que permite interpretar los números
-  sin engañarse. Se respeta `Usage` y se documenta el desbalanceo.
-- **Modelo: CNN residual de ~0,13 M parámetros.** Se midieron variantes de anchura y
-  augmentación. La elegida entrena en ~4 min/época y deja el
-  cuaderno en 70–90 min; una red más ancha no mejoraba lo suficiente para justificar
-  el doble de tiempo.
-- **Detector: MediaPipe Face Landmarker.** 478 puntos + 52 blendshapes a coste moderado.
-  Haar y SSD quedan como respaldo; MTCNN se descarta para interacción por latencia.
-- **Prototipo 1 interpreta; Prototipo 2 refleja.** Es deliberado: demuestran dos usos
-  distintos de la información facial y evitan que el segundo sea un clon del primero.
-- **Todo el render es vectorial con OpenCV.** Sin fuentes emoji ni assets externos:
-  funciona en cualquier máquina y se puede grabar a vídeo sin pantalla.
-
----
-
-## 7 · Resultados
-
-No se incluyen cifras “a mano” en este README porque cambian con la ejecución. Al
-terminar el cuaderno, `results/INFORME.md` contiene: accuracy, balanced accuracy,
-macro-F1, top-2, matriz de confusión, F1 por clase, calibración, comparativa con los
-clásicos y con DeepFace, robustez ante seis degradaciones, cambio de dominio con RAVDESS
-y latencia por componente.
-
-Figuras y vídeos quedan en `results/figures/` y `results/demos/`.
-
----
-
-## 8 · Problemas frecuentes
-
-| Síntoma | Causa / solución |
-|:--|:--|
-| `MediaPipe: Unable to open file` | Rutas con acentos o `º`. El cuaderno copia el modelo a una ruta ASCII temporal automáticamente. |
-| `No se encontró cámara` | Normal en remoto. Usa la demo de vídeo; el modo cámara es opcional. |
-| DeepFace tarda o falla | Descarga ~40 MB la primera vez. Sin internet se omite con un aviso. |
-| El entrenamiento va lento | Cierra otras aplicaciones; TF usa todos los núcleos. Baja `CFG["epochs"]` o usa `FAST_DEV`. |
-| `CUDA not available` | No hace falta GPU: todo está pensado para CPU. |
-| El GIF pesa mucho | Baja `CFG["demo_fps"]` o el ancho en `write_gif(...)`. |
-
----
-
-## 9 · Ética
-
-FER2013 etiqueta *expresiones aparentes*, no estados internos, y sobrerrepresenta
-determinados rostros. El modelo **no lee la mente** y no debe usarse para diagnóstico,
-vigilancia ni decisiones sobre personas. Los prototipos muestran siempre su confianza,
-evitan etiquetas cuando no están seguros y se presentan como arte interactivo. La
-comparación de rendimiento entre grupos demográficos no es posible con este corpus
-(no publica atributos protectores), y eso se declara como limitación en el informe.
-
----
-
-## 10 · Contexto académico
-
-Asignatura **Visión por Computador** · 4.º curso · Universidad de Las Palmas de Gran
-Canaria. Práctica 5: prototipos reactivos con información facial y modelo biométrico
-propio. El material de partida de la asignatura se conserva en `material_original/`.
