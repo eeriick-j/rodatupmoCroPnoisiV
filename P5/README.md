@@ -128,7 +128,11 @@ RAVDESS (voz/teatro, alta resolución) → FER2013: accuracy **0.467** · macro-
 | 01-01-04-01-01-01-01 | tristeza | Neutro | 0.458 | 38 |
 | 01-01-08-01-01-01-01 | sorpresa | Neutro | 0.444 | 34 |
 
-Vídeo: `demos/01_moodmirror.mp4` · GIF: `demos/01_moodmirror.gif`.
+
+
+![Demo Careto Vivo](results/demos/01_moodmirror.gif)
+
+[Ver vídeo MP4 (02_caretovivo.mp4)](results/demos/01_moodmirror.mp4)
 
 ![Figura 12 · Evolución de la emoción estimada.](results/figures/16_moodmirror_timeline.png)
 
@@ -142,9 +146,9 @@ Vídeo: `demos/01_moodmirror.mp4` · GIF: `demos/01_moodmirror.gif`.
 | 01-01-08-01-01-01-01 | sorpresa | ENFADO | 34 |
 | 01-01-05-01-01-01-01 | enfado | ENFADO | 39 |
 
-![Demo Careto Vivo](results/demos/02_caretovivo.gif)
+![Demo Careto Vivo](results/demos/Video_Careto.gif)
 
-[Ver vídeo MP4 (02_caretovivo.mp4)](results/demos/02_caretovivo.mp4)
+[Ver vídeo MP4 (02_caretovivo.mp4)](results/demos/Video_Careto.mp4)
 
 ![Figura 13 · Galería de estados del avatar.](results/figures/17_careto_estados.png)
 
